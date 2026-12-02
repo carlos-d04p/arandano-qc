@@ -69,12 +69,65 @@ export const Objetivo = (p: P) => (
   <Base {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Base>
 )
 
-export function Logo({ size = 26 }: { size?: number }) {
+/** Puntos de una estrella de cinco puntas: la corona (cáliz) del arándano */
+function corona(cx: number, cy: number, r: number, ri = r * 0.45) {
+  return Array.from({ length: 10 }, (_, k) => {
+    const a = ((k * 36 - 90) * Math.PI) / 180
+    const rr = k % 2 ? ri : r
+    return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`
+  }).join(' ')
+}
+
+/** Arándano con su corona y el brillo de la pruina */
+function Fruto({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} style={{ fill: 'var(--il-fruto)' }} />
+      <path d={`M${cx - r * 0.72} ${cy + r * 0.1}a${r * 0.75} ${r * 0.75} 0 0 0 ${r * 0.5} ${r * 0.58}`} fill="none" strokeWidth={r * 0.14} strokeLinecap="round" style={{ stroke: 'var(--il-pruina)' }} opacity={0.75} />
+      <polygon points={corona(cx, cy - r * 0.62, r * 0.32)} strokeWidth={r * 0.06} strokeLinejoin="round" style={{ fill: 'var(--il-corona)', stroke: 'var(--il-corona)' }} />
+    </g>
+  )
+}
+
+export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className="marca-logo" aria-hidden="true">
-      <rect width="64" height="64" rx="14" style={{ fill: 'var(--accent)' }} />
-      <circle cx="32" cy="35" r="15" fill="none" stroke="#fff" strokeWidth="5" style={{ stroke: 'var(--on-accent)' }} />
-      <path d="M25 18.5l3.5 4.5 3.5-5.5 3.5 5.5 3.5-4.5" fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: 'var(--on-accent)' }} />
+      <rect width="64" height="64" rx="15" style={{ fill: 'var(--logo-fondo)' }} />
+      <circle cx="31" cy="37" r="18" style={{ fill: 'var(--logo-fruto)' }} />
+      <path d="M19 41a13 13 0 0 0 8 9" fill="none" strokeWidth="3" strokeLinecap="round" style={{ stroke: 'var(--logo-fondo)' }} opacity={0.35} />
+      <polygon points={corona(31, 25, 7, 3.1)} strokeWidth="1.6" strokeLinejoin="round" style={{ fill: 'var(--logo-fondo)', stroke: 'var(--logo-fondo)' }} />
+      <path d="M38 20c2-7 8-11 16-11-1 8-7 12-16 11z" style={{ fill: 'var(--logo-hoja)' }} />
+    </svg>
+  )
+}
+
+/** Estado vacío de la captura: el fruto centrado sobre la cartulina gris, dentro del visor */
+export function IlustracionCaptura({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 168 128" className={className} aria-hidden="true">
+      <rect x="18" y="14" width="132" height="100" rx="6" style={{ fill: 'var(--il-cartulina)' }} />
+      <path d="M8 26V12a4 4 0 0 1 4-4h14M142 8h14a4 4 0 0 1 4 4v14M160 102v14a4 4 0 0 1-4 4h-14M26 120H12a4 4 0 0 1-4-4v-14"
+        fill="none" strokeWidth="3" strokeLinecap="round" style={{ stroke: 'var(--marca)' }} />
+      <ellipse cx="84" cy="88" rx="17" ry="4" style={{ fill: 'var(--il-linea)' }} opacity={0.25} />
+      <Fruto cx={84} cy={64} r={22} />
+      <path d="M62 100h44M62 96v8M106 96v8" fill="none" strokeWidth="1.5" strokeLinecap="round" style={{ stroke: 'var(--il-linea)' }} />
+    </svg>
+  )
+}
+
+/** Estado vacío del lote: un clamshell con un solo fruto y el resto de espacios por llenar */
+export function IlustracionLote({ className }: { className?: string }) {
+  const huecos: [number, number][] = [[60, 52], [92, 52], [124, 52], [44, 82], [76, 82], [108, 82], [140, 82]]
+  return (
+    <svg viewBox="0 0 184 124" className={className} aria-hidden="true">
+      <rect x="14" y="24" width="156" height="88" rx="14" fill="none" strokeWidth="2.5" style={{ stroke: 'var(--il-linea)' }} />
+      <path d="M34 24v-6a6 6 0 0 1 6-6h104a6 6 0 0 1 6 6v6" fill="none" strokeWidth="2.5" style={{ stroke: 'var(--il-linea)' }} />
+      <path d="M70 17h8M88 17h8M106 17h8" strokeWidth="2.5" strokeLinecap="round" style={{ stroke: 'var(--il-linea)' }} />
+      {huecos.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="12" fill="none" strokeWidth="1.8" strokeDasharray="3 4" style={{ stroke: 'var(--il-linea)' }} />
+      ))}
+      <Fruto cx={30} cy={52} r={13} />
+      <path d="M36 37c3-6 9-9 15-8-2 6-8 9-15 8z" style={{ fill: 'var(--il-hoja)' }} />
     </svg>
   )
 }

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { aCSV, descargar, dictamen, esDefectuoso, nombresDefectos, resumen, type DatosLote, type Dictamen, type FrutoGuardado } from '../lib/lote'
 import { fmt } from '../lib/validacion'
 import { pct, veredictoFinal } from '../lib/veredicto'
-import { Basura, Copiar, Descargar, Imprimir, Logo } from './Iconos'
+import { Alerta, Basura, Check, Copiar, Cruz, Descargar, IlustracionLote, Imprimir, Logo } from './Iconos'
 import type { AccionAviso } from '../App'
 
 interface Props {
@@ -18,6 +18,8 @@ interface Props {
 
 const id = (n: number) => String(n).padStart(3, '0')
 const hora = (f: string) => new Date(f).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+
+const ICONO_DICTAMEN = { vacio: null, insuficiente: Alerta, aceptado: Check, rechazado: Cruz }
 
 const TITULO: Record<Dictamen['estado'], string> = {
   vacio: 'Sin muestras',
@@ -47,7 +49,9 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
 
   const r = resumen(lote)
   const dc = dictamen(lote, datos)
-  const ancho = (n: number) => `${r.total ? (100 * n) / r.total : 0}%`
+  // tramos de la barra: inicio y fracción del total, para animarlos con transform
+  const tramo = (antes: number, n: number) => ({ '--x': r.total ? antes / r.total : 0, '--f': r.total ? n / r.total : 0 }) as CSSProperties
+  const IconoD = ICONO_DICTAMEN[dc.estado]
   const nombre = datos.codigo.trim() || 'sin código'
   const archivo = () => `lote_${(datos.codigo.trim() || 'arandanos').replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}`
 
@@ -106,10 +110,10 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
           )}
         </div>
 
-        <div className="panel">
+        <section className="lote-resumen" aria-label="Dictamen del lote">
           <div className={`dictamen ${dc.estado}`} aria-live="polite">
-            <div className="etq">Dictamen · lote {nombre}</div>
-            <h3>{TITULO[dc.estado]}</h3>
+            <div className="etq">Lote {nombre}</div>
+            <h2>{IconoD && <IconoD size={30} strokeWidth={2.6} />}{TITULO[dc.estado]}</h2>
             <p>{textoDictamen(dc, datos, r.total)}</p>
           </div>
           <div className="cifras">
@@ -120,9 +124,9 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
           </div>
           <div className="distribucion">
             <div className="barra-lote" role="img" aria-label={`Cumplen ${r.ok}, dudosas ${r.duda}, no cumplen ${r.mal}`}>
-              <i className="ok" style={{ width: ancho(r.ok) }} />
-              <i className="duda" style={{ width: ancho(r.duda) }} />
-              <i className="mal" style={{ width: ancho(r.mal) }} />
+              <i className="ok" style={tramo(0, r.ok)} />
+              <i className="duda" style={tramo(r.ok, r.duda)} />
+              <i className="mal" style={tramo(r.ok + r.duda, r.mal)} />
             </div>
             <div className="leyenda">
               <span className="calidad ok">Cumple</span>
@@ -131,7 +135,7 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
               <span className="small muted" style={{ marginLeft: 'auto' }}>Con otros defectos: <span className="mono">{r.otros}</span></span>
             </div>
           </div>
-        </div>
+        </section>
 
         <div className="dos-col lote-config">
           <div className="panel">
@@ -170,7 +174,7 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
                 </select>
               </label>
               <label className="check ancho">
-                <input type="checkbox" checked={datos.contarOtros} onChange={(e) => cambiar('contarOtros', e.target.checked)} />
+                <input type="checkbox" name="contarOtros" checked={datos.contarOtros} onChange={(e) => cambiar('contarOtros', e.target.checked)} />
                 Contar los frutos con otros defectos (experimental) como defectuosos
               </label>
               <p className="small muted ancho">
@@ -183,6 +187,7 @@ export function Lote({ lote, datos, cambiar, quitar, restaurar, nuevoLote, avisa
         <div className="panel">
           {!r.total ? (
             <div className="vacio-estado">
+              <IlustracionLote />
               <h3>Todavía no hay muestras</h3>
               <p>Evalúa un fruto y pulsa «Guardar en el lote» para registrarlo aquí.</p>
               <button className="btn" onClick={irAAnalizar}>Evaluar una muestra</button>

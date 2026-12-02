@@ -298,9 +298,9 @@ export function Validacion({ estadoModelo, avisar }: Props) {
             </div>
           </div>
 
-          <div className="panel">
-            <div className="panel-cab"><h2>Condiciones de captura</h2></div>
-            <div className="panel-cuerpo">
+          <section className="seccion con-linea condiciones-sec">
+            <h2>Condiciones de captura</h2>
+            <div>
               <label className="campo-etq" htmlFor="condiciones">Dispositivo, iluminación y fondo (se incluye en el CSV)</label>
               <input
                 id="condiciones" name="condiciones" className="entrada" type="text" value={val.condiciones} maxLength={160} autoComplete="off"
@@ -308,7 +308,7 @@ export function Validacion({ estadoModelo, avisar }: Props) {
                 onChange={(e) => val.setCondiciones(e.target.value)}
               />
             </div>
-          </div>
+          </section>
         </div>
 
         <div>
@@ -333,7 +333,7 @@ export function Validacion({ estadoModelo, avisar }: Props) {
                   </p>
                   {nAvisos > 0 && (
                     <label className="check" style={{ marginBottom: 12 }}>
-                      <input type="checkbox" checked={soloBuenas} onChange={(e) => setSoloBuenas(e.target.checked)} />
+                      <input type="checkbox" name="soloBuenas" checked={soloBuenas} onChange={(e) => setSoloBuenas(e.target.checked)} />
                       Calcular solo con fotos sin advertencias de calidad
                     </label>
                   )}

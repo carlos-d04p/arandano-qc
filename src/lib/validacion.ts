@@ -139,7 +139,12 @@ export function calcular(casos: Caso[]): Metricas {
   }
 }
 
-export const fmt = (x: number | null, dec = 1) => (x == null ? '—' : `${(x * 100).toFixed(dec).replace('.', ',')} %`)
+const formatos = new Map<number, Intl.NumberFormat>()
+export const fmt = (x: number | null, dec = 1) => {
+  if (x == null) return '—'
+  if (!formatos.has(dec)) formatos.set(dec, new Intl.NumberFormat('es-PE', { style: 'percent', minimumFractionDigits: dec, maximumFractionDigits: dec }))
+  return formatos.get(dec)!.format(x)
+}
 export const idFruto = (n: number) => `F${String(n).padStart(3, '0')}`
 
 export function aCSV(regs: Registro[], condiciones: string): string {

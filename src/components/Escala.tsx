@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { UMBRAL_ALTO, UMBRAL_BAJO } from '../lib/veredicto'
 
 export function Escala({ p }: { p: number | null }) {
@@ -7,7 +8,7 @@ export function Escala({ p }: { p: number | null }) {
     <div className="escala" aria-hidden="true">
       <div className="escala-barra">
         <i /><i /><i />
-        {p != null && <span className="aguja" style={{ left: `${Math.min(99.6, Math.max(0.4, p * 100))}%` }} />}
+        {p != null && <span className="aguja" style={{ '--p': Math.min(0.996, Math.max(0.004, p)) } as CSSProperties} />}
       </div>
       <div className="escala-etq">
         <span style={{ left: 0 }}>0</span>

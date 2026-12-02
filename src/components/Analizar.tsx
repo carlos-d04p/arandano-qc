@@ -6,10 +6,11 @@ import { DEFECTOS, inspeccionar, type CodigoDefecto } from '../lib/defectos'
 import type { Extra } from '../lib/lote'
 import { pct, promedio, UMBRAL_ALTO, UMBRAL_BAJO, veredictoFinal } from '../lib/veredicto'
 import { Escala } from './Escala'
-import { Alerta, Camara, Encuadre, Galeria, Mas } from './Iconos'
+import { Alerta, Camara, Check, Cruz, Galeria, IlustracionCaptura, Mas } from './Iconos'
 import type { AccionAviso, EstadoModelo } from '../App'
 
 const MAX_VISTAS = 3
+const ICONO_VEREDICTO = { ok: Check, duda: Alerta, mal: Cruz }
 
 interface Vista {
   entrada: string
@@ -85,6 +86,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
   const pm = promedio(vistas.map((v) => v.p))
   const defectos = [...new Set(vistas.flatMap((x) => x.defectos))]
   const v = veredictoFinal(pm, defectos)
+  const IconoV = v ? ICONO_VEREDICTO[v.clase] : null
   const actual = vistas[Math.min(sel, vistas.length - 1)]
   const lleno = vistas.length >= MAX_VISTAS
   const bloqueado = procesando || estadoModelo === 'error'
@@ -251,9 +253,9 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
   )
 
   const recomendaciones = (
-    <div className="panel">
-      <div className="panel-cab"><h2>Recomendaciones para la foto</h2></div>
-      <div className="panel-cuerpo">
+    <section className="seccion con-linea recomendaciones-sec">
+      <h2>Recomendaciones para la foto</h2>
+      <div>
         <ul className="recomendaciones">
           <li>Cartulina gris claro mate, limpia y sin otros objetos.</li>
           <li>Un fruto centrado, ocupando entre 1/5 y 1/3 del ancho de la imagen.</li>
@@ -261,9 +263,9 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
           <li>Luz difusa: sin flash, sin sol directo y sin sombras marcadas.</li>
           <li>Celular estable y paralelo a la mesa; espera a que enfoque.</li>
         </ul>
-        <p className="small" style={{ marginTop: 10 }}><button className="enlace" onClick={irAGuia}>Ver cómo funciona el análisis</button></p>
+        <p className="small" style={{ marginTop: 12 }}><button className="enlace" onClick={irAGuia}>Ver cómo funciona el análisis</button></p>
       </div>
-    </div>
+    </section>
   )
 
   const cabecera = (
@@ -308,7 +310,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
                   }}
                   onDrop={alSoltar}
                 >
-                  <Encuadre className="captura-guia" size={72} />
+                  <IlustracionCaptura className="captura-guia" />
                   <div>
                     <h3>{arrastrando ? 'Suelta la imagen aquí' : 'Sin imagen'}</h3>
                     <p>Un fruto centrado, o varios separados entre sí, con luz pareja y sin flash.</p>
@@ -323,7 +325,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
             ) : (
               <>
                 <div className="visor">
-                  <img src={verOriginal ? actual.original : actual.entrada} alt={verOriginal ? 'Foto original' : 'Imagen preprocesada que recibe el modelo'} />
+                  <img src={verOriginal ? actual.original : actual.entrada} alt={verOriginal ? 'Foto original' : 'Imagen preprocesada que recibe el modelo'} width={320} height={320} />
                   {procesando && <div className="cargando"><span className="girando" /> Analizando…</div>}
                 </div>
                 <div className="tira">
@@ -362,15 +364,14 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
         </div>
 
         <div>
-          <div className="panel">
-            <div className="panel-cab">
+          <section className="resultado">
+            <div className="resultado-cab">
               <h2>Resultado</h2>
-              <span className="meta mono">Muestra {String(numero).padStart(3, '0')}</span>
+              <span className="meta">Muestra {String(numero).padStart(3, '0')}</span>
             </div>
-            <div className="panel-cuerpo">
+            <div>
               <div className={`veredicto ${v ? v.clase : 'vacio'}`} aria-live="polite">
-                <div className="etq">Veredicto</div>
-                <h3>{v ? v.titulo : 'Pendiente'}</h3>
+                <h3>{IconoV && <IconoV size={30} strokeWidth={2.6} />}{v ? v.titulo : 'Pendiente'}</h3>
                 <p>{v ? v.detalle : estadoModelo === 'cargando' ? 'Preparando el modelo…' : 'Toma o sube una foto para evaluar el fruto.'}</p>
               </div>
 
@@ -379,7 +380,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
 
               <dl className="datos">
                 <dt>Probabilidad de deshidratación</dt>
-                <dd className="mono">{pm != null ? pct(pm) : '—'}</dd>
+                <dd className="mono cifra-dato">{pm != null ? pct(pm) : '—'}</dd>
                 <dt>Vistas analizadas</dt>
                 <dd className="mono">{vistas.length || '—'}</dd>
                 <dt>Otros defectos <span className="etq-exp">exp.</span></dt>
@@ -387,7 +388,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
                 <dt>Calidad de la foto</dt>
                 <dd>{!vistas.length ? '—' : conAvisos ? <span className="calidad duda">{conAvisos === vistas.length ? 'Con advertencias' : `${conAvisos} de ${vistas.length} con advertencias`}</span> : <span className="calidad ok">Adecuada</span>}</dd>
                 <dt>Criterio</dt>
-                <dd className="small">&lt; {Math.round(UMBRAL_BAJO * 100)} % cumple · ≥ {Math.round(UMBRAL_ALTO * 100)} % no cumple</dd>
+                <dd className="small"><span className="sin-corte">&lt; {Math.round(UMBRAL_BAJO * 100)} % cumple</span> · <span className="sin-corte">≥ {Math.round(UMBRAL_ALTO * 100)} % no cumple</span></dd>
               </dl>
 
               {vistasDiscrepan && (
@@ -436,7 +437,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
                 <button className="btn sec" onClick={reiniciar} disabled={!vistas.length || procesando}>Descartar</button>
               </div>
             </div>
-          </div>
+          </section>
           {recomendaciones}
         </div>
       </div>
@@ -466,7 +467,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
             </div>
             <div className="panel-cuerpo">
               <div className="vista-grupo" style={{ aspectRatio: String(foto.proporcion) }}>
-                <img src={foto.vista} alt={`Foto ${fr.foto + 1} con los frutos numerados`} />
+                <img src={foto.vista} alt={`Foto ${fr.foto + 1} con los frutos numerados`} width={1000} height={Math.round(1000 / foto.proporcion)} />
                 {g.frutos.map((f, i) =>
                   f.foto === fr.foto && f.caja ? (
                     <button
@@ -503,7 +504,7 @@ export function Analizar({ numero, estadoModelo, reintentarModelo, onGuardar, av
           </div>
 
           <div>
-            <div className="panel">
+            <div className="panel resultado-grupo">
               <div className="panel-cab">
                 <h2>Resultado</h2>
                 <span className="meta">{validos} {plural(validos, 'fruto evaluado', 'frutos evaluados')}</span>
